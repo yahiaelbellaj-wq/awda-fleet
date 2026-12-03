@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Awda · Fleet questionnaire</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Six minutes to get an exact quote for your laptops, phones and tablets.">
+<meta name="theme-color" content="#0D0F0C">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EDEEE6;--ink:#0D0F0C;--lime:#CFF24A;--grey:#6E7369;--soft:#F8F8F3;--line:#C7CABD;--olive:#4B6B00}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--ink);font-family:'Inter',Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45;overflow:hidden;transition:background .5s}
+body[data-theme=paper]{background:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.d{font-family:'Archivo',Arial,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(16px + env(safe-area-inset-top)) 22px 14px;display:flex;align-items:center;gap:18px;background:linear-gradient(180deg,var(--paper) 65%,rgba(237,238,230,0));transition:opacity .4s}
+.bar .brand{font-size:20px}
+.prog{flex:1;max-width:320px;margin-left:auto;display:flex;gap:4px}
+.prog i{flex:1;height:4px;background:var(--line);transition:background .35s}
+.prog i.on{background:var(--ink)}
+.prog i.now{background:var(--lime)}
+.intro-on .bar,.end-on .bar{opacity:0;pointer-events:none}
+
+/* screens */
+.screen{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(84px + env(safe-area-inset-top)) 22px calc(130px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateY(28px);transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+.screen.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.screen.past{transform:translateY(-28px)}
+.inner{max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.sec{display:flex;align-items:baseline;gap:12px}
+.sec b{font-family:'Archivo',sans-serif;font-weight:800;font-size:56px;line-height:.8;letter-spacing:-.04em;color:var(--ink)}
+.sec b:after{content:"";display:inline-block;width:12px;height:12px;background:var(--lime);margin-left:6px}
+.sec span{color:var(--grey)}
+.qt{font-size:clamp(32px,8vw,48px);margin-top:16px}
+.qs{font-size:16px;color:var(--grey);margin-top:12px;max-width:480px}
+.ans{margin-top:30px}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);margin-bottom:10px}
+.grp+.grp{margin-top:28px}
+
+/* intro */
+.intro{color:var(--paper)}
+.intro .inner{justify-content:space-between;gap:40px}
+.intro .head{display:flex;justify-content:space-between;color:#8C9286}
+.intro .band{position:absolute;top:0;right:0;width:18px;height:100%;background:var(--lime);transform-origin:top;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.intro .mark{font-size:clamp(84px,26vw,168px);color:var(--paper);letter-spacing:-.06em}
+.intro .mark i{font-style:normal;color:var(--lime)}
+.intro h1{font-size:clamp(30px,7.5vw,44px);color:var(--paper)}
+.intro p{font-size:17px;color:#A9AEA3;margin-top:16px;max-width:460px}
+.intro .meta{margin-top:18px;color:#8C9286}
+
+/* buttons */
+.cta{display:inline-flex;align-items:center;gap:14px;background:var(--lime);color:var(--ink);padding:18px 26px;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;transition:transform .15s}
+.cta:active{transform:scale(.97)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:22px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(237,238,230,0),var(--paper) 45%);transition:opacity .3s}
+.nav .wrapn{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.back{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);padding:12px 4px}
+.next{background:var(--ink);color:var(--paper);padding:17px 28px;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;transition:transform .15s,opacity .2s}
+.next:active{transform:scale(.97)}
+.next:disabled{opacity:.35;cursor:not-allowed}
+.saved{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+.intro-on .nav,.end-on .nav{opacity:0;pointer-events:none}
+
+/* count grid */
+.grid{width:100%;border-collapse:collapse}
+.grid th{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);text-align:left;padding:0 0 10px}
+.grid th.n{text-align:center;width:96px}
+.grid td{border-top:2px solid var(--ink);padding:10px 0;font-weight:600;font-size:16px}
+.grid td.n{padding:8px 0 8px 10px}
+.grid td small{display:block;font-weight:400;color:var(--grey);font-size:13px}
+.num{width:100%;height:46px;border:none;border-radius:0;background:var(--soft);border-bottom:2px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;text-align:center;color:var(--ink);outline:none;-moz-appearance:textfield;transition:border-color .15s,background .15s}
+.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num:focus{border-bottom-color:var(--ink);background:#fff}
+.num.has{background:var(--lime);border-bottom-color:var(--ink)}
+
+/* text */
+textarea,input[type=text],input[type=email],input[type=tel]{width:100%;font-family:'Inter',sans-serif;font-size:18px;color:var(--ink);background:var(--soft);border:none;border-bottom:2px solid var(--line);border-radius:0;outline:none;padding:12px 14px;transition:border-color .15s,background .15s}
+textarea{min-height:120px;resize:none;line-height:1.5}
+textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus{border-bottom-color:var(--ink);background:#fff}
+::placeholder{color:#A3A79C}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* option cards */
+.opts{display:grid;gap:8px}
+.opt input,.chip input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:flex;align-items:center;gap:16px;padding:15px 16px;border:2px solid var(--ink);background:var(--soft);cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.opt b{font-family:'Archivo',sans-serif;font-weight:700;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.opt em{display:block;font-style:normal;font-size:13px;color:var(--grey);margin-top:2px}
+.opt .k{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;font-style:normal}
+.opt input:checked+span{background:var(--ink);color:var(--paper);transform:translateX(4px)}
+.opt input:checked+span em{color:#A9AEA3}
+.opt input:checked+span .k{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.opt input:focus-visible+span,.chip input:focus-visible+span{outline:3px solid var(--olive);outline-offset:2px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip span{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:2px solid var(--ink);background:var(--soft);cursor:pointer;font-size:14px;font-weight:600;transition:background .15s,color .15s}
+.chip span:before{content:"";width:10px;height:10px;border:2px solid var(--ink);background:transparent;transition:background .15s}
+.chip input[type=radio]+span:before{border-radius:50%}
+.chip input:checked+span{background:var(--ink);color:var(--paper)}
+.chip input:checked+span:before{background:var(--lime);border-color:var(--lime)}
+
+/* end */
+.end{color:var(--paper)}
+.end .big{font-size:clamp(96px,30vw,200px);color:var(--lime);letter-spacing:-.06em;margin-top:8px}
+.end p{font-size:18px;max-width:460px;margin-top:22px;color:#A9AEA3}
+.end .steps{margin-top:32px;border-top:1px solid #2A2F27}
+.end .steps div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid #2A2F27;font-size:15px;color:var(--paper)}
+.end .steps .mono{color:var(--lime);padding-top:3px}
+.err{color:#B3261E;font-weight:600;font-size:14px;margin-top:16px;min-height:20px}
+
+@media (max-width:420px){.screen{padding-left:16px;padding-right:16px}.grid th.n{width:74px}.num{font-size:17px}.two{grid-template-columns:1fr}.opt b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.screen{transition:none!important}.intro .band{animation:none}}
+</style>
+</head>
+<body data-theme="ink" class="intro-on">
+
+<div class="bar" aria-hidden="true">
+  <div class="brand d">awda</div>
+  <div class="prog" id="prog"></div>
+</div>
+
+<form id="f" novalidate>
+  <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px" aria-hidden="true">
+  <input type="hidden" name="form" value="fleet-questionnaire">
+  <input type="hidden" name="company" id="company">
+
+  <!-- 0 · intro -->
+  <section class="screen intro active" data-theme="ink">
+    <div class="band"></div>
+    <div class="inner">
+      <div class="head mono"><span>Fleet questionnaire</span><span id="for">For your team</span></div>
+      <div class="mark d">aw<i>d</i>a</div>
+      <div>
+        <h1 class="d">Six minutes, and we can quote your real fleet.</h1>
+        <p>Laptops, phones and tablets: what you have, what you want to retire, and how you buy. Rough numbers are fine. Skip anything you don't know.</p>
+        <div class="meta mono">8 short sections · saved as you go</div>
+        <div style="margin-top:28px"><button type="button" class="cta" data-go="next">Start <span aria-hidden="true">→</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 · fleet counts -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>01</b><span class="mono">Your fleet today</span></div>
+      <h2 class="qt d">How many devices do your teams use?</h2>
+      <p class="qs">Count every device used for work, including staff's own phones.</p>
+      <div class="ans">
+        <table class="grid">
+          <tr><th>Device</th><th class="n">UAE</th><th class="n">KSA</th></tr>
+          <tr><td>Laptops</td><td class="n"><input class="num" name="fleet_laptops_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="fleet_laptops_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Desktops</td><td class="n"><input class="num" name="fleet_desktops_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="fleet_desktops_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Smartphones</td><td class="n"><input class="num" name="fleet_phones_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="fleet_phones_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Tablets / iPads</td><td class="n"><input class="num" name="fleet_tablets_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="fleet_tablets_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Kiosk tills, POS<small>iPads or terminals at points of sale</small></td><td class="n"><input class="num" name="fleet_pos_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="fleet_pos_ksa" inputmode="numeric" placeholder="–"></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · fleet details -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>02</b><span class="mono">Your fleet today</span></div>
+      <h2 class="qt d">What are they, and how old?</h2>
+      <div class="ans">
+        <div class="grp"><div class="lbl">Main models</div><input type="text" name="fleet_models" maxlength="300" placeholder="e.g. Dell Latitude 5420, iPhone 12, iPad 9"></div>
+        <div class="grp"><div class="lbl">Average age of laptops</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="fleet_age" value="Under 1 year"><span>Under 1 yr</span></label>
+            <label class="chip"><input type="radio" name="fleet_age" value="1-2 years"><span>1–2 yrs</span></label>
+            <label class="chip"><input type="radio" name="fleet_age" value="3-4 years"><span>3–4 yrs</span></label>
+            <label class="chip"><input type="radio" name="fleet_age" value="5+ years"><span>5+ yrs</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Work phones belong to</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="phone_owner" value="Company"><span>The company</span></label>
+            <label class="chip"><input type="radio" name="phone_owner" value="Staff's own"><span>Staff, their own</span></label>
+            <label class="chip"><input type="radio" name="phone_owner" value="Mix"><span>A mix</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Bought new or used?</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="fleet_source" value="New"><span>New</span></label>
+            <label class="chip"><input type="radio" name="fleet_source" value="Refurbished"><span>Refurbished</span></label>
+            <label class="chip"><input type="radio" name="fleet_source" value="Leased"><span>Leased</span></label>
+            <label class="chip"><input type="radio" name="fleet_source" value="Mix"><span>A mix</span></label>
+          </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · retire -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>03</b><span class="mono">Devices to retire</span></div>
+      <h2 class="qt d">What is sitting in drawers and storerooms?</h2>
+      <p class="qs">Old, broken or unused devices. We buy them back after certified data erasure.</p>
+      <div class="ans">
+        <table class="grid">
+          <tr><th>Device</th><th class="n">Qty</th></tr>
+          <tr><td>Laptops</td><td class="n"><input class="num" name="retire_laptops" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Desktops</td><td class="n"><input class="num" name="retire_desktops" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Phones</td><td class="n"><input class="num" name="retire_phones" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Tablets</td><td class="n"><input class="num" name="retire_tablets" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Other<small>screens, printers, diffuser controllers…</small></td><td class="n"><input class="num" name="retire_other" inputmode="numeric" placeholder="–"></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · retire condition -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>04</b><span class="mono">Devices to retire</span></div>
+      <h2 class="qt d">What state are they in?</h2>
+      <div class="ans">
+        <div class="grp"><div class="lbl">Mostly</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="retire_condition" value="A - working, light marks"><span><i class="k">A</i><div><b>Working, light marks</b><em>Could be used again tomorrow</em></div></span></label>
+            <label class="opt"><input type="radio" name="retire_condition" value="B - working, visible wear"><span><i class="k">B</i><div><b>Working, visible wear</b><em>Scratches, tired batteries</em></div></span></label>
+            <label class="opt"><input type="radio" name="retire_condition" value="C - faulty or broken"><span><i class="k">C</i><div><b>Faulty or broken</b><em>Cracked screens, won't start</em></div></span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Locks removed? (iCloud, MDM, BIOS passwords)</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="retire_locks" value="Yes, all"><span>Yes, all</span></label>
+            <label class="chip"><input type="radio" name="retire_locks" value="Some"><span>Some</span></label>
+            <label class="chip"><input type="radio" name="retire_locks" value="No"><span>No</span></label>
+            <label class="chip"><input type="radio" name="retire_locks" value="Not sure"><span>Not sure</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Where are they stored?</div><input type="text" name="retire_location" maxlength="200" placeholder="e.g. Sharjah head office, IT room"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · teams -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>05</b><span class="mono">Your teams</span></div>
+      <h2 class="qt d">Who needs a device?</h2>
+      <div class="ans">
+        <table class="grid">
+          <tr><th>People</th><th class="n">UAE</th><th class="n">KSA</th></tr>
+          <tr><td>Office staff with a laptop</td><td class="n"><input class="num" name="team_office_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_office_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Field technicians</td><td class="n"><input class="num" name="team_tech_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_tech_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Outdoor sales</td><td class="n"><input class="num" name="team_sales_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_sales_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Kiosk staff per shift</td><td class="n"><input class="num" name="team_kiosk_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_kiosk_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>New hires per month</td><td class="n"><input class="num" name="team_hires_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_hires_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>Leavers per month</td><td class="n"><input class="num" name="team_leavers_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_leavers_ksa" inputmode="numeric" placeholder="–"></td></tr>
+          <tr><td>New franchisees per year</td><td class="n"><input class="num" name="team_franchise_uae" inputmode="numeric" placeholder="–"></td><td class="n"><input class="num" name="team_franchise_ksa" inputmode="numeric" placeholder="–"></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · IT -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>06</b><span class="mono">IT setup</span></div>
+      <h2 class="qt d">How are devices set up today?</h2>
+      <div class="ans">
+        <div class="grp"><div class="lbl">Email and accounts</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="it_suite" value="Microsoft 365"><span>Microsoft 365</span></label>
+            <label class="chip"><input type="radio" name="it_suite" value="Google Workspace"><span>Google Workspace</span></label>
+            <label class="chip"><input type="radio" name="it_suite" value="Other"><span>Other</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Device management (MDM)</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="it_mdm" value="Intune"><span>Intune</span></label>
+            <label class="chip"><input type="radio" name="it_mdm" value="Jamf"><span>Jamf</span></label>
+            <label class="chip"><input type="radio" name="it_mdm" value="None"><span>None</span></label>
+            <label class="chip"><input type="radio" name="it_mdm" value="Other"><span>Other</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Apple Business Manager account</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="it_abm" value="Yes"><span>Yes</span></label>
+            <label class="chip"><input type="radio" name="it_abm" value="No"><span>No</span></label>
+            <label class="chip"><input type="radio" name="it_abm" value="Not sure"><span>Not sure</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Who sets up a new device</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="it_setup" value="In-house IT"><span>In-house IT</span></label>
+            <label class="chip"><input type="radio" name="it_setup" value="Outside vendor"><span>Outside vendor</span></label>
+            <label class="chip"><input type="radio" name="it_setup" value="The employee"><span>The employee</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Minimum iOS / Windows your apps need</div><input type="text" name="it_min_os" maxlength="120" placeholder="e.g. iOS 16, Windows 11"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · security -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>07</b><span class="mono">Data and security</span></div>
+      <h2 class="qt d">When someone leaves, what happens to their device?</h2>
+      <div class="ans">
+        <div class="grp">
+          <div class="opts">
+            <label class="opt"><input type="radio" name="sec_offboarding" value="Employee resets it"><span><i class="k">A</i><div><b>The employee resets it</b><em>Factory reset before handing it back</em></div></span></label>
+            <label class="opt"><input type="radio" name="sec_offboarding" value="IT wipes it"><span><i class="k">B</i><div><b>Our IT wipes it</b><em>In-house, no certificate</em></div></span></label>
+            <label class="opt"><input type="radio" name="sec_offboarding" value="Certified vendor"><span><i class="k">C</i><div><b>A certified vendor</b><em>With an erasure certificate</em></div></span></label>
+            <label class="opt"><input type="radio" name="sec_offboarding" value="Not sure"><span><i class="k">D</i><div><b>Not sure</b><em>It depends on who handles it</em></div></span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Phones lost or broken per year</div><input class="num" style="max-width:140px" name="sec_lost_per_year" inputmode="numeric" placeholder="–"></div>
+        <div class="grp"><div class="lbl">Proof your clients ask you for (tick all)</div>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="sec_client_proof" value="ESG report"><span>ESG report</span></label>
+            <label class="chip"><input type="checkbox" name="sec_client_proof" value="Data protection"><span>Data protection</span></label>
+            <label class="chip"><input type="checkbox" name="sec_client_proof" value="Supplier audit"><span>Supplier audit</span></label>
+            <label class="chip"><input type="checkbox" name="sec_client_proof" value="None yet"><span>None yet</span></label>
+          </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · buying -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>08</b><span class="mono">Buying</span></div>
+      <h2 class="qt d">How would you rather pay?</h2>
+      <div class="ans">
+        <div class="grp">
+          <div class="opts">
+            <label class="opt"><input type="radio" name="buy_pref" value="Buy"><span><i class="k">A</i><div><b>Buy refurbished</b><em>Own the devices, 12-month warranty</em></div></span></label>
+            <label class="opt"><input type="radio" name="buy_pref" value="Lease"><span><i class="k">B</i><div><b>Lease, one price a month</b><em>Repairs and swaps included</em></div></span></label>
+            <label class="opt"><input type="radio" name="buy_pref" value="Mix"><span><i class="k">C</i><div><b>A mix of both</b><em>e.g. buy laptops, lease phones</em></div></span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Contract length</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="buy_term" value="12 months"><span>12 months</span></label>
+            <label class="chip"><input type="radio" name="buy_term" value="24 months"><span>24 months</span></label>
+            <label class="chip"><input type="radio" name="buy_term" value="36 months"><span>36 months</span></label>
+            <label class="chip"><input type="radio" name="buy_term" value="Not sure"><span>Not sure</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Yearly budget for devices (AED)</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="buy_budget" value="Under 50k"><span>Under 50k</span></label>
+            <label class="chip"><input type="radio" name="buy_budget" value="50-150k"><span>50–150k</span></label>
+            <label class="chip"><input type="radio" name="buy_budget" value="150-300k"><span>150–300k</span></label>
+            <label class="chip"><input type="radio" name="buy_budget" value="300k+"><span>300k+</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Next planned refresh</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="buy_refresh" value="Within 3 months"><span>Within 3 months</span></label>
+            <label class="chip"><input type="radio" name="buy_refresh" value="3-6 months"><span>3–6 months</span></label>
+            <label class="chip"><input type="radio" name="buy_refresh" value="6-12 months"><span>6–12 months</span></label>
+            <label class="chip"><input type="radio" name="buy_refresh" value="Not planned"><span>Not planned</span></label>
+          </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · process -->
+  <section class="screen" data-theme="paper">
+    <div class="inner">
+      <div class="sec"><b>09</b><span class="mono">Buying</span></div>
+      <h2 class="qt d">Who is involved, and how do you pay suppliers?</h2>
+      <div class="ans">
+        <div class="grp"><div class="lbl">Who decides on devices</div><input type="text" name="proc_decider" maxlength="160" placeholder="Name, role"></div>
+        <div class="grp"><div class="lbl">Who signs and approves payment</div><input type="text" name="proc_signer" maxlength="160" placeholder="Name, role"></div>
+        <div class="grp"><div class="lbl">Usual payment terms</div>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="proc_terms" value="Upfront"><span>Upfront</span></label>
+            <label class="chip"><input type="radio" name="proc_terms" value="30 days"><span>30 days</span></label>
+            <label class="chip"><input type="radio" name="proc_terms" value="60 days"><span>60 days</span></label>
+            <label class="chip"><input type="radio" name="proc_terms" value="90 days"><span>90 days</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">Documents needed to register a new supplier</div><textarea name="proc_docs" maxlength="800" rows="3" placeholder="e.g. trade licence, VAT certificate, bank letter, PO process…"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · pilot + contact -->
+  <section class="screen" data-theme="paper" data-last>
+    <div class="inner">
+      <div class="sec"><b>10</b><span class="mono">Last one</span></div>
+      <h2 class="qt d">A 30-day pilot: one kiosk, five technicians?</h2>
+      <div class="ans">
+        <div class="grp">
+          <div class="chips">
+            <label class="chip"><input type="radio" name="pilot" value="Yes, this month"><span>Yes, this month</span></label>
+            <label class="chip"><input type="radio" name="pilot" value="Yes, later"><span>Yes, later</span></label>
+            <label class="chip"><input type="radio" name="pilot" value="Not now"><span>Not now</span></label>
+          </div></div>
+        <div class="grp"><div class="lbl">You</div>
+          <div class="two"><input type="text" name="contact_name" maxlength="100" placeholder="Name" autocomplete="name"><input type="text" name="contact_role" maxlength="100" placeholder="Role" autocomplete="organization-title"></div>
+          <div class="two" style="margin-top:10px"><input type="email" name="contact_email" maxlength="120" placeholder="Email" autocomplete="email"><input type="tel" name="contact_phone" maxlength="40" placeholder="Mobile" autocomplete="tel"></div>
+        </div>
+        <div class="grp"><div class="lbl">Anything else we should know</div><textarea name="notes" maxlength="1500" rows="3" placeholder="Optional"></textarea></div>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+  </section>
+
+  <!-- 11 · end -->
+  <section class="screen end" data-theme="ink">
+    <div class="inner">
+      <div class="mono" style="color:#8C9286">Received</div>
+      <div class="big d">Thank you.</div>
+      <p>We now have what we need. Here is what happens next.</p>
+      <div class="steps">
+        <div><span class="mono">Within 48 h</span><span>Your quote, based on these numbers</span></div>
+        <div><span class="mono">This week</span><span>A pilot proposal, if you said yes</span></div>
+        <div><span class="mono">With the quote</span><span>A sample erasure certificate and our buyback prices</span></div>
+      </div>
+    </div>
+  </section>
+</form>
+
+<nav class="nav">
+  <div class="wrapn">
+    <button type="button" class="back" data-go="back">← Back</button>
+    <span class="saved" id="saved">Saved</span>
+    <button type="button" class="next" id="next" data-go="next">Next</button>
+  </div>
+</nav>
+
+<script>
+// Link to send: <page>?c=<Company>. Answers go to the "Client questionnaires" tab of the Awda Sheet via Apps Script.
+const API = 'https://script.google.com/macros/s/AKfycbx2ICgOniyHzlMX_SUSlmXlckS7AO74vZNQFqeRxXHC-KcW7FnHWXTNxBDxTZ1UY-4K/exec';
+const form = document.getElementById('f');
+const screens = [...document.querySelectorAll('.screen')];
+const QUESTIONS = screens.length - 2;
+const nextBtn = document.getElementById('next');
+const err = document.getElementById('err');
+const savedEl = document.getElementById('saved');
+let cur = 0, sending = false;
+
+const company = (new URLSearchParams(location.search).get('c') || '').trim().slice(0, 80);
+if (company) { document.getElementById('company').value = company; document.getElementById('for').textContent = 'For ' + company; document.title = 'Awda × ' + company + ' · Fleet questionnaire'; }
+const KEY = 'awda-q-' + (company || 'default');
+
+const prog = document.getElementById('prog');
+for (let i = 0; i < QUESTIONS; i++) prog.appendChild(document.createElement('i'));
+
+// numbers: digits only, lime when filled
+form.querySelectorAll('.num').forEach(n => n.addEventListener('input', () => { n.value = n.value.replace(/[^0-9]/g, '').slice(0, 6); n.classList.toggle('has', n.value !== ''); }));
+
+// draft: saved on this device so people can come back
+function save() {
+  const d = {};
+  for (const el of form.elements) {
+    if (!el.name || el.name === 'website' || el.type === 'hidden') continue;
+    if (el.type === 'radio' || el.type === 'checkbox') { if (el.checked) (d[el.name] = d[el.name] || []).push(el.value); }
+    else if (el.value) d[el.name] = el.value;
+  }
+  try { localStorage.setItem(KEY, JSON.stringify({ d, cur })); savedEl.classList.add('on'); clearTimeout(save.t); save.t = setTimeout(() => savedEl.classList.remove('on'), 1200); } catch (e) {}
+}
+function restore() {
+  let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!s || !s.d) return 0;
+  for (const el of form.elements) {
+    const v = s.d[el.name]; if (v == null) continue;
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = [].concat(v).includes(el.value);
+    else { el.value = v; if (el.classList.contains('num')) el.classList.toggle('has', el.value !== ''); }
+  }
+  return Math.min(s.cur || 0, screens.length - 2);
+}
+
+function hasAnswer(s) {
+  return [...s.querySelectorAll('input,textarea')].some(el => (el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value.trim() !== '');
+}
+function paint() {
+  const s = screens[cur];
+  document.body.dataset.theme = s.dataset.theme;
+  document.body.classList.toggle('intro-on', cur === 0);
+  document.body.classList.toggle('end-on', cur === screens.length - 1);
+  document.querySelector('meta[name=theme-color]').content = s.dataset.theme === 'ink' ? '#0D0F0C' : '#EDEEE6';
+  [...prog.children].forEach((x, i) => { x.classList.toggle('on', i < cur - 1); x.classList.toggle('now', i === cur - 1); });
+  nextBtn.disabled = sending;
+  nextBtn.textContent = s.hasAttribute('data-last') ? (sending ? 'Sending…' : 'Send →') : (hasAnswer(s) ? 'Next →' : 'Skip');
+}
+function go(i) {
+  if (i < 0 || i >= screens.length) return;
+  screens.forEach((s, j) => { s.classList.toggle('active', j === i); s.classList.toggle('past', j < i); });
+  cur = i; paint(); screens[i].scrollTop = 0;
+  if (i > 0 && i < screens.length - 1) save();
+}
+async function send() {
+  if (sending) return;
+  const name = form.contact_name.value.trim(), email = form.contact_email.value.trim(), phone = form.contact_phone.value.trim();
+  if (!name || (!email && !phone)) { err.textContent = 'Please leave your name and an email or mobile, so we can send the quote.'; return; }
+  if (!API) { err.textContent = 'This form is not connected yet. Please send your answers by email for now.'; return; }
+  sending = true; err.textContent = ''; paint();
+  const fd = new FormData(form), body = new URLSearchParams();
+  const multi = {};
+  for (const [k, v] of fd) { if (k === 'sec_client_proof') (multi[k] = multi[k] || []).push(v); else body.append(k, v); }
+  for (const k in multi) body.append(k, multi[k].join(', '));
+  try {
+    const r = await fetch(API, { method: 'POST', body });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'error');
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    go(screens.length - 1);
+  } catch (x) {
+    sending = false; paint();
+    err.textContent = 'Something went wrong. Your answers are saved here; please try again in a moment.';
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  if (b.dataset.go === 'back') return go(cur - 1);
+  if (screens[cur].hasAttribute('data-last')) return send();
+  go(cur + 1);
+});
+form.addEventListener('input', () => { paint(); save(); });
+form.addEventListener('change', () => { paint(); save(); });
+form.addEventListener('submit', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && cur > 0 && cur < screens.length - 1) { e.preventDefault(); if (!nextBtn.disabled) nextBtn.click(); }
+});
+const resumeAt = restore();
+if (resumeAt > 0) document.querySelector('.intro .cta').firstChild.textContent = 'Continue ';
+document.querySelector('.intro .cta').addEventListener('click', e => { if (resumeAt > 0) { e.stopPropagation(); go(resumeAt); } }, true);
+paint();
+</script>
+</body>
+</html>
