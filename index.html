@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>window.PREFILL_C = /*PREFILL*/'';</script>
+<script>window.PREFILL_C = '__AWDA_ORG__';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Awda · Fleet questionnaire</title>
 <meta name="robots" content="noindex,nofollow">
@@ -434,7 +434,7 @@ const err = document.getElementById('err');
 const savedEl = document.getElementById('saved');
 let cur = 0, sending = false;
 
-const company = ((typeof window.PREFILL_C === 'string' && window.PREFILL_C) || new URLSearchParams(location.search).get('c') || '').trim().slice(0, 80);
+const company = ((typeof window.PREFILL_C === 'string' && window.PREFILL_C !== '__AWDA_ORG__' && window.PREFILL_C) || new URLSearchParams(location.search).get('c') || '').trim().slice(0, 80);
 if (company) { document.getElementById('company').value = company; document.getElementById('for').textContent = 'For ' + company; document.title = 'Awda × ' + company + ' · Fleet questionnaire'; }
 const KEY = 'awda-q-' + (company || 'default');
 
